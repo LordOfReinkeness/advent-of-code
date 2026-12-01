@@ -95,6 +95,52 @@ def test_init_keeps_existing_files_and_answers(aoc, solutions, state):
     assert state().answer(PART_1) == '42'
 
 
+def test_init_restores_puzzle_2_once_it_is_unlocked(aoc, client, solutions, state):
+    client.page = PuzzlePage(parts=['part one\n', 'part two\n'], answers=['42'], logged_in=True)
+    (solutions / 'Puzzle_1.md').write_text('my notes\n')
+    state().ensure(PART_2)
+
+    assert aoc('init', *DATE) == 0
+    assert (solutions / 'Puzzle_2.md').read_text() == 'part two\n'
+    assert (solutions / 'Puzzle_1.md').read_text() == 'my notes\n'
+
+
+def test_init_restores_both_texts_in_a_fresh_clone(aoc, client, solutions):
+    client.page = PuzzlePage(parts=['part one\n', 'part two\n'], answers=['42'], logged_in=True)
+
+    assert aoc('init', *DATE) == 0
+    assert (solutions / 'Puzzle_1.md').exists()
+    assert (solutions / 'Puzzle_2.md').exists()
+
+
+def test_init_needs_no_cookie_without_a_download(tmp_path, solutions):
+    (solutions / 'Puzzle_1.md').write_text('part one\n')
+
+    def no_client(root):
+        raise ClientError('cookie is missing')
+
+    assert main(['init', *DATE], App(tmp_path, no_client)) == 0
+    assert (solutions / 'testdata.txt').read_text() == ''
+
+
+def test_missing_test_data_is_created_but_not_run(aoc, solutions, capsys):
+    assert aoc('run', *DATE, '--test') == 1
+    captured = capsys.readouterr()
+    assert 'paste the example' in captured.err
+    assert 'Part 1' not in captured.out
+    assert (solutions / 'testdata.txt').read_text() == ''
+
+
+def test_test_run_names_its_example(aoc, solutions, capsys):
+    (solutions / 'testdata.txt').write_text('a\n')
+    aoc('run', *DATE, '--test', '-p', '2')
+    assert 'testdata.txt' in capsys.readouterr().out
+
+    (solutions / 'testdata_2.txt').write_text('b\n')
+    aoc('run', *DATE, '--test', '-p', '2')
+    assert 'testdata_2.txt' in capsys.readouterr().out
+
+
 def test_run_picks_the_first_unsolved_part(aoc, solutions, state, capsys):
     aoc('run', *DATE)
     assert 'Part 1: 42' in capsys.readouterr().out

@@ -8,5 +8,7 @@ __pycache__/
 state.json.tmp
 
 # AoC asks people not to redistribute inputs and puzzle texts.
+# The examples are copied from the texts.
 input.txt
 Puzzle_*.md
+testdata*.txt

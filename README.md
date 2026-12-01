@@ -1,24 +1,119 @@
 # My framework for solving Advent of Code
 
-You need to add your Session key from the AOC-Website to the variable `SESSION_COOKIE=` in a .env file in the project root.
+- Downloads the puzzle text and your input.
+- Runs your solution with time, CPU and memory stats.
+- Checks it against the example and submits the answer.
+- Remembers answers and rejected attempts.
 
-## Features:
-- Pull problem description form AOC website.
-- Get your Puzzle input.
-- Automatic submission of your solution.
+## Setup
 
-## Usage
+You need [uv](https://docs.astral.sh/uv/).
 
 ```bash
-usage: aoc.py [-h] [-i] [-s] [-t] [-d DAY] [-y YEAR]
-
-Advent of Code Wrapper
-
-options:
-  -h, --help            show this help message and exit
-  -i, --init            Initialize a new day
-  -s, --submit          Run and submit solution via api
-  -t, --test            Run on test data
-  -d DAY, --day DAY     Day to run default is today
-  -y YEAR, --year YEAR  Year to run default is this year
+uv sync
 ```
+
+Create a `.env` file in the project root with your session key from the AoC website:
+
+```
+SESSION_COOKIE=...
+```
+
+## Solving a day
+
+```bash
+uv run aoc init             # create today's files
+uv run aoc run --test       # run on the example
+uv run aoc run              # run on your input
+uv run aoc submit           # run and submit
+```
+
+Choose another puzzle with `-y YEAR`, `-d DAY` and `-p PART`. Without them, the commands use the latest
+event, today in AoC time (puzzles unlock at midnight EST) and the first unsolved part.
+
+`init` creates these files in `challenges/_<year>/_<day>/`:
+
+| File | Purpose |
+|---|---|
+| `input_parse.py` | `parse_input(data)` turns the raw text into whatever you like |
+| `part_1.py`, `part_2.py` | `solve(data)` gets the parsed data and returns the answer |
+| `testdata.txt` | Paste the example here. Add `testdata_2.txt` if part 2 has its own. |
+| `expected.json` | The example's results, such as `{"1": 11, "2": null}`, for PASS or FAIL |
+| `input.txt`, `Puzzle_1.md`, `Puzzle_2.md` | Downloaded from AoC; part 2 once it is unlocked |
+
+Older solutions have `main(data)` with the raw text instead of `solve(data)`. That still works.
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `aoc init` | Create a day, or whatever is missing in it. Never overwrites a file. |
+| `aoc run` | Run a solution and compare it with the saved answer |
+| `aoc submit` | Run on real input and submit |
+| `aoc bench` | Measure solved parts repeatedly, each run in a fresh process |
+| `aoc status` | Show progress |
+| `aoc sync` | Fill in answers AoC already accepted |
+
+Options of `aoc run`:
+
+| Option | Effect |
+|---|---|
+| `-t`, `--test` | Use the example instead of your input |
+| `-D`, `--debug` | Switch on debug code |
+| `--memory` | Also measure the peak Python heap |
+| `--profile` | Also show the slowest functions |
+
+`--debug`, `--memory` and `--profile` distort the measured numbers. `--memory` and `--profile` can't be combined.
+
+`submit` refuses `None`, empty values, the template text, values AoC already rejected and numbers that must be
+too low or too high. It also waits for AoC's cooldown. `--force` overrides only rejected, too low and too high values.
+
+## Debug code
+
+```python
+from aoc import debug
+
+debug.print('position', x, y)   # prints only with --debug
+debug.breakpoint()              # opens the debugger only with --debug
+
+if debug:                       # for anything else
+    animate_frames(frames)
+```
+
+`submit` and `bench` always run with debug off, so the code can stay in.
+
+## Stats
+
+Every run ends with a line like this:
+
+```
+wall 16.54 ms | CPU 16.33 ms (user 16.14 ms, sys 0.20 ms) | 99% | peak RSS 39.0 MB (+1.4 MB)
+```
+
+The percentage is CPU time divided by wall time: low means waiting, over 100% means several threads. Peak RSS is the
+memory of the whole process, including Python and imported packages. It never falls within a process, so use `-p 2`
+for a clean number for part 2.
+
+## Utils
+
+`src/utils` holds helpers for solutions, one file per topic. To add one, create `src/utils/<topic>.py` and use
+`from utils.<topic> import ...`.
+
+## Project structure
+
+```
+challenges/     solutions
+state.json      answers and attempts, written only by the framework
+src/aoc/        framework
+src/utils/      helpers for solutions
+tests/          tests, run with: uv run pytest
+.aoc/           cooldown and unexpected AoC replies (not in git)
+```
+
+## Files that are not in git
+
+AoC asks people not to redistribute puzzle texts and inputs, so they are ignored. In a fresh clone:
+
+- `aoc init -y YEAR -d DAY` restores the puzzle texts and the input.
+- `aoc run` downloads a missing input by itself.
+- Examples have to be pasted into `testdata.txt` again. `aoc run --test` creates the file.

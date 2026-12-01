@@ -52,7 +52,8 @@ class App:
         year, day = resolve_date(args.year, args.day)
         self._check_unlocked(year, day)
 
-        created = scaffold.create_day(self.root, year, day, self.client)
+        created = scaffold.create_day(self.root, year, day, lambda: self.client,
+                                      part_2_unlocked=self.state.is_known(PuzzleId(year, day, 2)))
         self.state.ensure(PuzzleId(year, day, 1))
         if (day_folder(self.root, year, day) / 'Puzzle_2.md').exists():
             self.state.ensure(PuzzleId(year, day, 2))
@@ -225,9 +226,13 @@ class App:
             # Some puzzles have a different example for part 2.
             if puzzle.part == 2 and (folder / 'testdata_2.txt').exists():
                 path = folder / 'testdata_2.txt'
-            data = path.read_text(encoding='utf-8') if path.exists() else ''
+            name = path.relative_to(self.root)
+            if scaffold.write_new(path, ''):
+                raise CliError(f'{name} was missing, so an empty one was created: paste the example there')
+            data = path.read_text(encoding='utf-8')
             if not data.strip():
-                raise CliError(f'{path.relative_to(self.root)} is missing or empty')
+                raise CliError(f'{name} is empty: paste the example there')
+            print(f'Example: {name}')
             return data
 
         path = folder / 'input.txt'

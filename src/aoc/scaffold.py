@@ -21,11 +21,11 @@ PARSE_TEMPLATE = '''def parse_input(data: str):
 EXPECTED_TEMPLATE = '{"1": null, "2": null}\n'
 
 
-def create_day(root: Path, year: int, day: int, client) -> list[Path]:
+def create_day(root: Path, year: int, day: int, get_client, part_2_unlocked: bool = False) -> list[Path]:
     """Create whatever is missing and return the new files.
 
     Everything is downloaded before the first file is written, so a failed
-    download leaves nothing behind.
+    download leaves nothing behind. get_client is only called for a download.
     """
     folder = day_folder(root, year, day)
     files = {
@@ -37,11 +37,12 @@ def create_day(root: Path, year: int, day: int, client) -> list[Path]:
     files[folder / 'testdata.txt'] = ''
     files[folder / 'expected.json'] = EXPECTED_TEMPLATE
 
-    if not (folder / 'Puzzle_1.md').exists():
-        for number, text in enumerate(client.puzzle_page(year, day).parts, start=1):
+    texts = ['Puzzle_1.md', 'Puzzle_2.md'] if part_2_unlocked else ['Puzzle_1.md']
+    if not all((folder / name).exists() for name in texts):
+        for number, text in enumerate(get_client().puzzle_page(year, day).parts, start=1):
             files[folder / f'Puzzle_{number}.md'] = text
     if not (folder / 'input.txt').exists():
-        files[folder / 'input.txt'] = client.input(year, day)
+        files[folder / 'input.txt'] = get_client().input(year, day)
 
     return [path for path, content in files.items() if write_new(path, content)]
 
