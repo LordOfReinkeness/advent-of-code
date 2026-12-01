@@ -98,13 +98,15 @@ def test_useless_value_is_not_submitted_even_with_force(aoc, client, folder, cod
     assert client.submitted == []
 
 
-def test_untouched_day_is_not_submitted(aoc, client, tmp_path):
+def test_untouched_day_is_not_submitted(aoc, client, tmp_path, capsys):
     aoc('init', *DATE)
     solution = day_folder(tmp_path, 2024, 5) / 'part_1.py'
-    # The template imports the real challenges package, which has no such test day.
-    solution.write_text('\n'.join(solution.read_text().splitlines()[1:]).replace('parse_input(data)', 'data'))
+    # Replaces the import, which would load the real challenges package.
+    rest = solution.read_text().splitlines()[1:]
+    solution.write_text('\n'.join(['parse_input = str.split', *rest]))
 
     assert aoc('submit', *DATE) == 1
+    assert 'template text' in capsys.readouterr().err
     assert client.submitted == []
 
 

@@ -28,13 +28,13 @@ class Usage:
         return self.user + self.system
 
     def __str__(self):
-        text = (f'wall {_time(self.wall)} | CPU {_time(self.cpu)} '
-                f'(user {_time(self.user)}, sys {_time(self.system)})')
+        text = (f'wall {format_time(self.wall)} | CPU {format_time(self.cpu)} '
+                f'(user {format_time(self.user)}, sys {format_time(self.system)})')
         if self.wall >= 0.001:  # meaningless for shorter runs
             text += f' | {self.cpu / self.wall:.0%}'
-        text += f' | peak RSS {_size(self.peak_rss)} (+{_size(self.rss_growth)})'
+        text += f' | peak RSS {format_size(self.peak_rss)} (+{format_size(self.rss_growth)})'
         if self.peak_heap is not None:
-            text += f' | peak heap {_size(self.peak_heap)}'
+            text += f' | peak heap {format_size(self.peak_heap)}'
         return text
 
 
@@ -77,9 +77,9 @@ def _report(profiler: cProfile.Profile) -> str:
     return output.getvalue().strip()
 
 
-def _time(seconds: float) -> str:
+def format_time(seconds: float) -> str:
     return f'{seconds:.2f} s' if seconds >= 1 else f'{seconds * 1000:.2f} ms'
 
 
-def _size(size: int) -> str:
+def format_size(size: int) -> str:
     return f'{size / 1024 ** 2:.1f} MB'

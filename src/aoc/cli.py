@@ -6,10 +6,11 @@ import sys
 import time
 from pathlib import Path
 
-from aoc import guard, runner, scaffold
+from aoc import bench, guard, runner, scaffold
 from aoc.errors import AocError
 from aoc.puzzle import PROJECT_ROOT, PuzzleId, day_folder, is_unlocked, resolve_date, unlock_time
 from aoc.state import Result, State, StateError
+from aoc.stats import format_size, format_time
 
 VERDICTS = {
     'correct': "That's the right answer!",
@@ -155,13 +156,58 @@ class App:
         print(f'Checked {len(days)} days of {year}')
         return 1 if conflicts else 0
 
+    def bench(self, args) -> int:
+        year = resolve_date(args.year, args.day or 1)[0]
+        puzzles = [p for p in self.state.puzzles()
+                   if p.year == year and args.part in (None, p.part)]
+        if args.day:
+            puzzles = [p for p in puzzles if p.day == args.day]
+        else:
+            puzzles = [p for p in puzzles if self.state.answer(p) is not None]
+        if not puzzles:
+            raise CliError('There is nothing to measure')
+
+        print(f'{year}, {args.repetitions} runs per part, times include parsing')
+        print(f'{"Day":>3} {"Part":>4} {"Min":>11} {"Median":>11} {"Parse":>11} {"CPU":>11} '
+              f'{"Peak RSS":>10}  Result')
+        failed = False
+        total = 0.0
+        for puzzle in puzzles:
+            result = bench.benchmark(self.root, puzzle, args.repetitions, args.timeout)
+            start = f'{puzzle.day:>3} {puzzle.part:>4}'
+            if result.status != 'ok':
+                failed = True
+                details = f': {result.error}' if result.error else ''
+                print(f'{start} {result.status}{details}', flush=True)
+                continue
+
+            answer = self.state.answer(puzzle)
+            if answer is None:
+                verdict = 'open'
+            elif result.value == answer:
+                verdict = 'match'
+            else:
+                verdict = f'DIFFERS: {result.value}'
+                failed = True
+            total += result.median
+            parse = format_time(result.parse) if result.parse is not None else '-'
+            print(f'{start} {format_time(result.minimum):>11} {format_time(result.median):>11} '
+                  f'{parse:>11} {format_time(result.cpu):>11} {format_size(result.peak_rss):>10}  {verdict}',
+                  flush=True)
+        print(f'Sum of medians: {format_time(total)}')
+        return 1 if failed else 0
+
     def _execute(self, puzzle: PuzzleId, test: bool = False, debugging: bool = False,
                  memory: bool = False, profile: bool = False) -> runner.Run:
         data = self._read_data(puzzle, test)
         result = runner.run(self.root, puzzle, data,
                             debugging=debugging, memory=memory, profile=profile)
         print(f'Part {puzzle.part}: {result.value}')
-        print(result.usage)
+        if result.parse_usage:
+            print(f'Parse: {result.parse_usage}')
+            print(f'Solve: {result.usage}')
+        else:
+            print(result.usage)
         options = [name for name, used in
                    [('--debug', debugging), ('--memory', memory), ('--profile', profile)] if used]
         if options:
@@ -275,6 +321,15 @@ class App:
             raise CliError(f'{year} day {day} unlocks on {local:%Y-%m-%d at %H:%M} your time')
 
 
+def _positive(convert):
+    def parse(text: str):
+        number = convert(text)
+        if not number > 0:
+            raise argparse.ArgumentTypeError('must be greater than 0')
+        return number
+    return parse
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog='aoc', description='Advent of Code framework')
     commands = parser.add_subparsers(dest='command', required=True)
@@ -297,6 +352,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     submit = commands.add_parser('submit', parents=[date, part], help='run on real input and submit')
     submit.add_argument('--force', action='store_true', help='submit although the value was refused')
+
+    benchmark = commands.add_parser('bench', help='measure solutions repeatedly')
+    benchmark.add_argument('-d', '--day', type=int, help='default: all solved parts of the year')
+    benchmark.add_argument('-y', '--year', type=int, help='default: the latest event')
+    benchmark.add_argument('-p', '--part', type=int, choices=(1, 2), help='default: both parts')
+    benchmark.add_argument('-n', '--repetitions', type=_positive(int), default=5, help='default: 5')
+    benchmark.add_argument('--timeout', type=_positive(float), default=60,
+                           help='seconds per run, default: 60')
 
     status = commands.add_parser('status', help='show progress')
     status.add_argument('-y', '--year', type=int, help='default: all years')

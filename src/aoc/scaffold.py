@@ -7,8 +7,8 @@ from aoc.puzzle import PuzzleId, day_folder
 PART_TEMPLATE = '''from challenges._{year}._{day}.input_parse import parse_input
 
 
-def main(data):
-    data = parse_input(data)
+def solve(data):
+    # data is the result of parse_input.
     # Your solution for AOC {year} day {day} part {part} goes here
 
     return '{placeholder}'
