@@ -72,9 +72,8 @@ def test_incomplete_solution_is_refused(tmp_path, folder, code):
 
 def test_run_shows_parse_and_solve(aoc, folder, capsys):
     aoc('run', *DATE)
-    output = capsys.readouterr().out
-    assert 'Parse: wall' in output
-    assert 'Solve: wall' in output
+    labels = [line.split()[0] for line in capsys.readouterr().out.splitlines() if line.strip()]
+    assert labels == ['──', 'Part', 'wall', 'Parse', 'Solve']
 
 
 def test_benchmark_numbers(tmp_path, folder):

@@ -10,7 +10,8 @@ from aoc.errors import AocError
 from aoc.parser import build_parser
 from aoc.puzzle import PROJECT_ROOT, PuzzleId, day_folder, is_unlocked, resolve_date, unlock_time
 from aoc.state import Result, State, StateError
-from aoc.stats import format_size, format_time
+from aoc.stats import format_size, format_time, usage_table
+from aoc.style import header, paint
 
 VERDICTS = {
     'correct': "That's the right answer!",
@@ -67,19 +68,23 @@ class App:
     def run(self, args) -> int:
         year, day = resolve_date(args.year, args.day)
         failed = False
-        for puzzle in self._parts_to_run(year, day, args.part):
-            result =self._execute(puzzle, test=args.test, debugging=args.debug,
+        options = [name for name, used in
+                   [('--debug', args.debug), ('--memory', args.memory), ('--profile', args.profile)] if used]
+        for index, puzzle in enumerate(self._parts_to_run(year, day, args.part)):
+            if index:
+                print()
+            result = self._execute(puzzle, test=args.test, debugging=args.debug,
                                    memory=args.memory, profile=args.profile)
-            if args.test:
-                failed |= not self._check_example(puzzle, result.value)
-                continue
-            answer = self.state.answer(puzzle)
-            if answer is None:
-                continue
-            if str(result.value) == answer:
-                print('Matches the saved answer')
-            else:
-                print(f'WARNING: differs from the saved answer {answer}')
+            verdict = ''
+            try:
+                if args.test:
+                    passed, verdict = self._check_example(puzzle, result.value)
+                    failed |= not passed
+                else:
+                    verdict = self._check_answer(puzzle, result.value)
+            finally:
+                # A broken expected.json must not hide the result.
+                self._report(puzzle, result, verdict, options)
         return 1 if failed else 0
 
     def submit(self, args) -> int:
@@ -98,7 +103,9 @@ class App:
         if remaining:
             raise CliError(f'Too early: AoC accepts the next attempt in {remaining}')
 
-        value = self._execute(puzzle).value
+        result = self._execute(puzzle)
+        self._report(puzzle, result)
+        value = result.value
         reason = guard.refuse_value(puzzle, value)
         if reason:
             raise CliError(f'Not submitted: {reason}')
@@ -108,7 +115,7 @@ class App:
         if reason and not args.force:
             raise CliError(f'Not submitted: {reason}. Use --force to submit anyway')
 
-        print(f'Submitting {value}')
+        print(f'\nSubmitting {paint(value, "bold")}')
         reply = self.client.submit(year, day, puzzle.part, value)
         return self._handle_reply(puzzle, value, reply)
 
@@ -121,10 +128,11 @@ class App:
         for year in sorted({p.year for p in puzzles}):
             days = sorted({p.day for p in puzzles if p.year == year})
             solved = sum(self.state.answer(p) is not None for p in puzzles if p.year == year)
-            print(f'{year}: {solved} parts solved')
-            print(f'  {"Day":>3}  {"Part 1":<24}{"Part 2":<24}')
+            print(paint(f'{year}: {solved} parts solved', 'bold', 'cyan'))
+            print(paint(f'  {"Day":>3}  {"Part 1":<34}{"Part 2":<34}'.rstrip(), 'dim'))
             for day in days:
-                cells = ''.join(f'{self._status_text(p):<24}' for p in self._both_parts(year, day))
+                cells = '  '.join(paint(f'{self._status_text(p):<32}', self._status_color(p))
+                                  for p in self._both_parts(year, day))
                 print(f'  {day:>3}  {cells}'.rstrip())
         return 0
 
@@ -150,10 +158,10 @@ class App:
                 puzzle = PuzzleId(year, day, part)
                 try:
                     if self.state.fill_answer(puzzle, answer):
-                        print(f'{puzzle}: added {answer}')
+                        print(paint(f'{puzzle}: added {answer}', 'green'))
                 except StateError as error:
                     conflicts += 1
-                    print(f'CONFLICT {error}')
+                    print(paint(f'CONFLICT {error}', 'bold', 'red'))
         print(f'Checked {len(days)} days of {year}')
         return 1 if conflicts else 0
 
@@ -168,9 +176,9 @@ class App:
         if not puzzles:
             raise CliError('There is nothing to measure')
 
-        print(f'{year}, {args.repetitions} runs per part, times include parsing')
-        print(f'{"Day":>3} {"Part":>4} {"Min":>11} {"Median":>11} {"Parse":>11} {"CPU":>11} '
-              f'{"Peak RSS":>10}  Result')
+        print(paint(f'{year}, {args.repetitions} runs per part, times include parsing', 'bold', 'cyan'))
+        print(paint(f'{"Day":>3} {"Part":>4} {"Min":>11} {"Median":>11} {"Parse":>11} {"CPU":>11} '
+                    f'{"Peak RSS":>10}  Result', 'dim'))
         failed = False
         total = 0.0
         for puzzle in puzzles:
@@ -179,45 +187,51 @@ class App:
             if result.status != 'ok':
                 failed = True
                 details = f': {result.error}' if result.error else ''
-                print(f'{start} {result.status}{details}', flush=True)
+                print(f'{start} {paint(result.status + details, "red")}', flush=True)
                 continue
 
             answer = self.state.answer(puzzle)
             if answer is None:
-                verdict = 'open'
+                verdict = paint('open', 'yellow')
             elif result.value == answer:
-                verdict = 'match'
+                verdict = paint('match', 'green')
             else:
-                verdict = f'DIFFERS: {result.value}'
+                verdict = paint(f'DIFFERS: {result.value}', 'bold', 'red')
                 failed = True
             total += result.median
             parse = format_time(result.parse) if result.parse is not None else '-'
             print(f'{start} {format_time(result.minimum):>11} {format_time(result.median):>11} '
                   f'{parse:>11} {format_time(result.cpu):>11} {format_size(result.peak_rss):>10}  {verdict}',
                   flush=True)
-        print(f'Sum of medians: {format_time(total)}')
+        print(f'Sum of medians: {paint(format_time(total), "bold")}')
         return 1 if failed else 0
 
     def _execute(self, puzzle: PuzzleId, test: bool = False, debugging: bool = False,
                  memory: bool = False, profile: bool = False) -> runner.Run:
-        data = self._read_data(puzzle, test)
-        result = runner.run(self.root, puzzle, data,
-                            debugging=debugging, memory=memory, profile=profile)
-        print(f'Part {puzzle.part}: {result.value}')
+        data, path = self._read_data(puzzle, test)
+        title = f'{puzzle.year} day {puzzle.day} part {puzzle.part}'
+        if test:
+            title += f' · example: {path.relative_to(self.root)}'
+        # Comes first, so that anything the solution prints appears below it.
+        print(header(title), flush=True)
+        return runner.run(self.root, puzzle, data,
+                          debugging=debugging, memory=memory, profile=profile)
+
+    @staticmethod
+    def _report(puzzle: PuzzleId, result: runner.Run, verdict: str = '', options: list[str] | None = None) -> None:
+        value = paint(str(result.value), 'bold')
+        print(f'\nPart {puzzle.part}: {value}' + (f'  {verdict}' if verdict else ''))
         if result.parse_usage:
-            print(f'Parse: {result.parse_usage}')
-            print(f'Solve: {result.usage}')
+            print(usage_table({'Parse': result.parse_usage, 'Solve': result.usage}))
         else:
-            print(result.usage)
-        options = [name for name, used in
-                   [('--debug', debugging), ('--memory', memory), ('--profile', profile)] if used]
+            print(usage_table({'Run': result.usage}))
         if options:
-            print(f'Note: {" and ".join(options)} distorts these numbers')
+            print(paint(f'  Note: {" and ".join(options)} distorts these numbers', 'yellow'))
         if result.usage.profile:
             print(f'\n{result.usage.profile}\n')
-        return result
 
-    def _read_data(self, puzzle: PuzzleId, test: bool) -> str:
+    def _read_data(self, puzzle: PuzzleId, test: bool) -> tuple[str, Path]:
+        """Return the data and the file it comes from."""
         folder = day_folder(self.root, puzzle.year, puzzle.day)
         if not folder.exists():
             raise CliError(f'{puzzle.year} day {puzzle.day} does not exist: create it with "aoc init"')
@@ -232,34 +246,39 @@ class App:
             data = path.read_text(encoding='utf-8')
             if not data.strip():
                 raise CliError(f'{name} is empty: paste the example there')
-            print(f'Example: {name}')
-            return data
+            return data, path
 
         path = folder / 'input.txt'
         if not path.exists():
             self._check_unlocked(puzzle.year, puzzle.day)
             scaffold.write_new(path, self.client.input(puzzle.year, puzzle.day))
             print(f'Downloaded {path.relative_to(self.root)}')
-        return path.read_text(encoding='utf-8')
+        return path.read_text(encoding='utf-8'), path
 
-    def _check_example(self, puzzle: PuzzleId, value: object) -> bool:
-        """Print PASS or FAIL if the expected result is known. Returns False on FAIL."""
+    def _check_answer(self, puzzle: PuzzleId, value: object) -> str:
+        """Return the verdict, which is empty for an unsolved part."""
+        answer = self.state.answer(puzzle)
+        if answer is None:
+            return ''
+        if str(value) == answer:
+            return paint('✓ Matches the saved answer', 'green')
+        return paint(f'✗ WARNING: differs from the saved answer {answer}', 'bold', 'red')
+
+    def _check_example(self, puzzle: PuzzleId, value: object) -> tuple[bool, str]:
+        """Return False on FAIL and the verdict, which is empty without expected.json."""
         path = day_folder(self.root, puzzle.year, puzzle.day) / 'expected.json'
         if not path.exists():
-            return True
+            return True, ''
         try:
             expected = json.loads(path.read_text(encoding='utf-8')).get(str(puzzle.part))
         except (ValueError, AttributeError) as error:
             raise CliError(f'{path.relative_to(self.root)} is not a valid JSON object') from error
 
         if expected is None:
-            print(f'No expected result: add it to {path.relative_to(self.root)}')
-            return True
+            return True, paint(f'No expected result: add it to {path.relative_to(self.root)}', 'yellow')
         if str(value) == str(expected):
-            print('PASS')
-            return True
-        print(f'FAIL: expected {expected}')
-        return False
+            return True, paint('✓ PASS', 'green')
+        return False, paint(f'✗ FAIL: expected {expected}', 'bold', 'red')
 
     def _handle_reply(self, puzzle: PuzzleId, value: str, reply) -> int:
         kind = reply.kind.value
@@ -268,22 +287,26 @@ class App:
         if kind in VERDICTS:
             # Save first, so that nothing afterwards can lose the verdict.
             self.state.record_attempt(puzzle, value, Result(kind))
-            print(VERDICTS[kind])
+            if kind == 'correct':
+                print(paint(f'✓ {VERDICTS[kind]}', 'bold', 'green'))
+            else:
+                print(paint(f'✗ {VERDICTS[kind]}', 'bold', 'red'))
             if reply.wait:
-                print(f'Wait {reply.wait} before the next attempt')
+                print(paint(f'Wait {reply.wait} before the next attempt', 'yellow'))
             if kind == 'correct' and puzzle.part == 1:
                 self._fetch_part_2(puzzle.year, puzzle.day)
             return 0 if kind == 'correct' else 1
 
         if kind == 'cooldown':
-            print(f'Too early: wait {reply.wait or "a little"} before the next attempt')
+            print(paint(f'Too early: wait {reply.wait or "a little"} before the next attempt', 'yellow'))
         elif kind == 'wrong_level':
-            print('AoC does not expect an answer for this part. It may already be solved: try "aoc sync"')
+            print(paint('AoC does not expect an answer for this part. It may already be solved: try "aoc sync"',
+                        'yellow'))
         else:
             path = self.root / '.aoc' / 'last-error.md'
             path.parent.mkdir(exist_ok=True)
             path.write_text(reply.text + '\n', encoding='utf-8')
-            print(f'AoC sent an unexpected reply, saved to {path.relative_to(self.root)}:')
+            print(paint(f'AoC sent an unexpected reply, saved to {path.relative_to(self.root)}:', 'red'))
             print(reply.text[:500])
         return 1
 
@@ -315,6 +338,11 @@ class App:
         text = 'solved' if self.state.answer(puzzle) is not None else 'open'
         return f'{text} ({", ".join(details)})' if details else text
 
+    def _status_color(self, puzzle: PuzzleId) -> str:
+        if not self.state.is_known(puzzle):
+            return 'dim'
+        return 'green' if self.state.answer(puzzle) is not None else 'yellow'
+
     @staticmethod
     def _both_parts(year: int, day: int) -> list[PuzzleId]:
         return [PuzzleId(year, day, 1), PuzzleId(year, day, 2)]
@@ -336,5 +364,5 @@ def main(argv: list[str] | None = None, app: App | None = None) -> int:
         app = app or App()
         return getattr(app, args.command)(args)
     except AocError as error:
-        print(f'Error: {error}', file=sys.stderr)
+        print(f'{paint("Error:", "bold", "red", stream=sys.stderr)} {error}', file=sys.stderr)
         return 1

@@ -5,6 +5,7 @@ from aoc.guard import placeholder
 from aoc.puzzle import PuzzleId, day_folder
 
 PART_TEMPLATE = '''from challenges._{year}._{day}.input_parse import parse_input
+from aoc import debug
 
 
 def solve(data):
@@ -14,7 +15,10 @@ def solve(data):
     return '{placeholder}'
 '''
 
-PARSE_TEMPLATE = '''def parse_input(data: str):
+PARSE_TEMPLATE = '''from aoc import debug
+
+
+def parse_input(data: str):
     return [line for line in data.strip().split('\\n')]
 '''
 

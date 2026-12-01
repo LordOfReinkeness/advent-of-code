@@ -8,6 +8,8 @@ import time
 import tracemalloc
 from dataclasses import dataclass
 
+from aoc.style import paint
+
 # ru_maxrss is in bytes on macOS and in kilobytes on Linux.
 RSS_UNIT = 1 if sys.platform == 'darwin' else 1024
 PROFILE_LINES = 15
@@ -27,15 +29,40 @@ class Usage:
     def cpu(self) -> float:
         return self.user + self.system
 
-    def __str__(self):
-        text = (f'wall {format_time(self.wall)} | CPU {format_time(self.cpu)} '
-                f'(user {format_time(self.user)}, sys {format_time(self.system)})')
-        if self.wall >= 0.001:  # meaningless for shorter runs
-            text += f' | {self.cpu / self.wall:.0%}'
-        text += f' | peak RSS {format_size(self.peak_rss)} (+{format_size(self.rss_growth)})'
-        if self.peak_heap is not None:
-            text += f' | peak heap {format_size(self.peak_heap)}'
-        return text
+    def columns(self) -> dict[str, str]:
+        return {
+            'wall': format_time(self.wall),
+            'CPU': format_time(self.cpu),
+            'user': format_time(self.user),
+            'sys': format_time(self.system),
+            # Meaningless for shorter runs.
+            'CPU%': f'{self.cpu / self.wall:.0%}' if self.wall >= 0.001 else '-',
+            'peak RSS': format_size(self.peak_rss),
+            'growth': f'+{format_size(self.rss_growth)}',
+            'peak heap': format_size(self.peak_heap) if self.peak_heap is not None else '-',
+        }
+
+
+def usage_table(rows: dict[str, Usage]) -> str:
+    """One line per usage, under a line with the column names."""
+    names = list(next(iter(rows.values())).columns())
+    if all(usage.peak_heap is None for usage in rows.values()):
+        names.remove('peak heap')
+
+    lines = [paint(_table_line('', names), 'dim')]
+    for label, usage in rows.items():
+        columns = usage.columns()
+        wall, *rest = (columns[name] for name in names)
+        lines.append(_table_line(label, [wall]) + paint(_cells(rest), 'dim'))
+    return '\n'.join(lines)
+
+
+def _table_line(label: str, cells: list[str]) -> str:
+    return f'  {label:<6}{_cells(cells)}'
+
+
+def _cells(cells: list[str]) -> str:
+    return ''.join(f' {cell:>10}' for cell in cells)
 
 
 def measure(function, *args, memory: bool = False, profile: bool = False) -> tuple[object, Usage]:

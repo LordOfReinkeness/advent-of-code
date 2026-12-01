@@ -3,7 +3,7 @@ import tracemalloc
 
 import pytest
 
-from aoc.stats import measure
+from aoc.stats import measure, usage_table
 
 
 def test_returns_the_value_and_plausible_numbers():
@@ -46,10 +46,21 @@ def test_profile_names_the_functions():
     assert 'slow_helper' in usage.profile
 
 
-def test_text():
+def test_table():
     _, usage = measure(time.sleep, 0.01)
-    text = str(usage)
+    text = usage_table({'Parse': usage, 'Solve': usage})
 
-    for part in ('wall', 'CPU', 'user', 'sys', '%', 'peak RSS'):
+    for part in ('wall', 'CPU', 'user', 'sys', '%', 'peak RSS', 'Parse', 'Solve'):
         assert part in text
     assert 'peak heap' not in text
+    assert len({len(line) for line in text.splitlines()}) == 1
+
+
+def test_table_shows_the_heap_if_one_row_has_it():
+    _, parse = measure(sum, [1])
+    _, solve = measure(sum, [1], memory=True)
+    names, parse_line, solve_line = usage_table({'Parse': parse, 'Solve': solve}).splitlines()
+
+    assert names.endswith('peak heap')
+    assert parse_line.endswith('-')
+    assert solve_line.endswith('MB')

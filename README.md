@@ -81,17 +81,24 @@ if debug:                       # for anything else
     animate_frames(frames)
 ```
 
-`submit` and `bench` always run with debug off, so the code can stay in.
+New days already import `debug`. `submit` and `bench` always run with debug off, so the code can stay in.
 
 ## Stats
 
-Every run ends with a line like this:
+A run shows its header, whatever your solution prints, then the answer with its stats:
 
 ```
-wall 16.54 ms | CPU 16.33 ms (user 16.14 ms, sys 0.20 ms) | 99% | peak RSS 39.0 MB (+1.4 MB)
+── 2026 day 1 part 1 ─────────────────────────────────────────────────────────
+
+Part 1: 182499840  ✓ Matches the saved answer
+               wall        CPU       user        sys       CPU%   peak RSS     growth
+  Parse     0.15 ms    0.16 ms    0.13 ms    0.02 ms          -    38.1 MB    +0.2 MB
+  Solve     1.11 ms    0.47 ms    0.15 ms    0.32 ms        42%    38.3 MB    +0.2 MB
 ```
 
-The percentage is CPU time divided by wall time: low means waiting, over 100% means several threads. Peak RSS is the
+Solutions with `main(data)` have a single `Run` line. Colors are off if the output is piped or `NO_COLOR` is set.
+
+`CPU%` is CPU time divided by wall time: low means waiting, over 100% means several threads. Peak RSS is the
 memory of the whole process, including Python and imported packages. It never falls within a process, so use `-p 2`
 for a clean number for part 2.
 

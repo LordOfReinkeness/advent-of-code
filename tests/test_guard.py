@@ -163,7 +163,9 @@ def test_broken_expected_file(aoc, folder, capsys, content):
     (folder / 'expected.json').write_text(content)
 
     assert aoc('run', *DATE, '--test') == 1
-    assert 'expected.json' in capsys.readouterr().err
+    captured = capsys.readouterr()
+    assert 'expected.json' in captured.err
+    assert 'Part 1: example' in captured.out
 
 
 def test_part_2_can_have_its_own_example(aoc, folder, capsys):
