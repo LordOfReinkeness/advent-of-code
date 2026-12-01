@@ -1,5 +1,4 @@
 """Command line interface. The only module that prints results or sets exit codes."""
-import argparse
 import json
 import os
 import sys
@@ -8,6 +7,7 @@ from pathlib import Path
 
 from aoc import bench, guard, runner, scaffold
 from aoc.errors import AocError
+from aoc.parser import build_parser
 from aoc.puzzle import PROJECT_ROOT, PuzzleId, day_folder, is_unlocked, resolve_date, unlock_time
 from aoc.state import Result, State, StateError
 from aoc.stats import format_size, format_time
@@ -326,56 +326,12 @@ class App:
             raise CliError(f'{year} day {day} unlocks on {local:%Y-%m-%d at %H:%M} your time')
 
 
-def _positive(convert):
-    def parse(text: str):
-        number = convert(text)
-        if not number > 0:
-            raise argparse.ArgumentTypeError('must be greater than 0')
-        return number
-    return parse
-
-
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog='aoc', description='Advent of Code framework')
-    commands = parser.add_subparsers(dest='command', required=True)
-
-    date = argparse.ArgumentParser(add_help=False)
-    date.add_argument('-d', '--day', type=int, help='default: today in AoC time')
-    date.add_argument('-y', '--year', type=int, help='default: the latest event')
-
-    part = argparse.ArgumentParser(add_help=False)
-    part.add_argument('-p', '--part', type=int, choices=(1, 2), help='default: first unsolved part')
-
-    commands.add_parser('init', parents=[date], help='set up a day')
-
-    run = commands.add_parser('run', parents=[date, part], help='run a solution')
-    run.add_argument('-t', '--test', action='store_true', help='use testdata.txt')
-    run.add_argument('-D', '--debug', action='store_true', help='switch on "from aoc import debug"')
-    measuring = run.add_mutually_exclusive_group()
-    measuring.add_argument('--memory', action='store_true', help='also measure the peak Python heap')
-    measuring.add_argument('--profile', action='store_true', help='also show the slowest functions')
-
-    submit = commands.add_parser('submit', parents=[date, part], help='run on real input and submit')
-    submit.add_argument('--force', action='store_true', help='submit although the value was refused')
-
-    benchmark = commands.add_parser('bench', help='measure solutions repeatedly')
-    benchmark.add_argument('-d', '--day', type=int, help='default: all solved parts of the year')
-    benchmark.add_argument('-y', '--year', type=int, help='default: the latest event')
-    benchmark.add_argument('-p', '--part', type=int, choices=(1, 2), help='default: both parts')
-    benchmark.add_argument('-n', '--repetitions', type=_positive(int), default=5, help='default: 5')
-    benchmark.add_argument('--timeout', type=_positive(float), default=60,
-                           help='seconds per run, default: 60')
-
-    status = commands.add_parser('status', help='show progress')
-    status.add_argument('-y', '--year', type=int, help='default: all years')
-
-    sync = commands.add_parser('sync', parents=[date], help='fill in answers AoC already accepted')
-    sync.add_argument('--all', action='store_true', help='also check days that are already solved')
-    return parser
-
-
 def main(argv: list[str] | None = None, app: App | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.command is None:
+        parser.print_help()
+        return 1
     try:
         app = app or App()
         return getattr(app, args.command)(args)

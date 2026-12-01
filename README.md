@@ -28,8 +28,9 @@ uv run aoc run              # run on your input
 uv run aoc submit           # run and submit
 ```
 
-Choose another puzzle with `-y YEAR`, `-d DAY` and `-p PART`. Without them, the commands use the latest
-event, today in AoC time (puzzles unlock at midnight EST) and the first unsolved part.
+Choose another puzzle with `-y YEAR`, `-d DAY` and `-p PART`. Without them, these commands use the latest
+event, today in AoC time (puzzles unlock at midnight EST) and the first unsolved part. If both parts are solved,
+`run` runs both. `uv run aoc COMMAND --help` shows the defaults of every command.
 
 `init` creates these files in `challenges/_<year>/_<day>/`:
 
@@ -66,7 +67,7 @@ Options of `aoc run`:
 `--debug`, `--memory` and `--profile` distort the measured numbers. `--memory` and `--profile` can't be combined.
 
 `submit` refuses `None`, empty values, the template text, values AoC already rejected and numbers that must be
-too low or too high. It also waits for AoC's cooldown. `--force` overrides only rejected, too low and too high values.
+too low or too high. It also refuses to submit during AoC's cooldown. `--force` overrides only rejected, too low and too high values.
 
 ## Debug code
 
