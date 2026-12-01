@@ -1,11 +1,12 @@
 """Command line interface. The only module that prints results or sets exit codes."""
 import argparse
+import json
 import os
 import sys
 import time
 from pathlib import Path
 
-from aoc import runner, scaffold
+from aoc import guard, runner, scaffold
 from aoc.errors import AocError
 from aoc.puzzle import PROJECT_ROOT, PuzzleId, day_folder, is_unlocked, resolve_date, unlock_time
 from aoc.state import Result, State, StateError
@@ -38,6 +39,7 @@ class App:
         self._client_factory = client_factory
         self._client = None
         self.state = State.load(root / 'state.json')
+        self.cooldown = guard.Cooldown(root / '.aoc' / 'cooldown.json')
 
     @property
     def client(self):
@@ -62,17 +64,21 @@ class App:
 
     def run(self, args) -> int:
         year, day = resolve_date(args.year, args.day)
+        failed = False
         for puzzle in self._parts_to_run(year, day, args.part):
-            result = self._execute(puzzle, test=args.test, debugging=args.debug,
+            result =self._execute(puzzle, test=args.test, debugging=args.debug,
                                    memory=args.memory, profile=args.profile)
+            if args.test:
+                failed |= not self._check_example(puzzle, result.value)
+                continue
             answer = self.state.answer(puzzle)
-            if args.test or answer is None:
+            if answer is None:
                 continue
             if str(result.value) == answer:
                 print('Matches the saved answer')
             else:
                 print(f'WARNING: differs from the saved answer {answer}')
-        return 0
+        return 1 if failed else 0
 
     def submit(self, args) -> int:
         year, day = resolve_date(args.year, args.day)
@@ -86,7 +92,16 @@ class App:
         if self.state.answer(puzzle) is not None:
             raise CliError(f'{puzzle} is already solved')
 
-        value = str(self._execute(puzzle).value).strip()
+        remaining = self.cooldown.remaining(puzzle)
+        if remaining:
+            raise CliError(f'Too early: AoC accepts the next attempt in {remaining}')
+
+        value = self._execute(puzzle).value
+        reason = guard.refuse_value(puzzle, value)
+        if reason:
+            raise CliError(f'Not submitted: {reason}')
+
+        value = str(value).strip()
         reason = self.state.check_candidate(puzzle, value)
         if reason and not args.force:
             raise CliError(f'Not submitted: {reason}. Use --force to submit anyway')
@@ -161,6 +176,9 @@ class App:
             raise CliError(f'{puzzle.year} day {puzzle.day} does not exist: create it with "aoc init"')
         if test:
             path = folder / 'testdata.txt'
+            # Some puzzles have a different example for part 2.
+            if puzzle.part == 2 and (folder / 'testdata_2.txt').exists():
+                path = folder / 'testdata_2.txt'
             data = path.read_text(encoding='utf-8') if path.exists() else ''
             if not data.strip():
                 raise CliError(f'{path.relative_to(self.root)} is missing or empty')
@@ -173,8 +191,29 @@ class App:
             print(f'Downloaded {path.relative_to(self.root)}')
         return path.read_text(encoding='utf-8')
 
+    def _check_example(self, puzzle: PuzzleId, value: object) -> bool:
+        """Print PASS or FAIL if the expected result is known. Returns False on FAIL."""
+        path = day_folder(self.root, puzzle.year, puzzle.day) / 'expected.json'
+        if not path.exists():
+            return True
+        try:
+            expected = json.loads(path.read_text(encoding='utf-8')).get(str(puzzle.part))
+        except (ValueError, AttributeError) as error:
+            raise CliError(f'{path.relative_to(self.root)} is not a valid JSON object') from error
+
+        if expected is None:
+            print(f'No expected result: add it to {path.relative_to(self.root)}')
+            return True
+        if str(value) == str(expected):
+            print('PASS')
+            return True
+        print(f'FAIL: expected {expected}')
+        return False
+
     def _handle_reply(self, puzzle: PuzzleId, value: str, reply) -> int:
         kind = reply.kind.value
+        if reply.wait:
+            self.cooldown.start(puzzle, reply.wait)
         if kind in VERDICTS:
             # Save first, so that nothing afterwards can lose the verdict.
             self.state.record_attempt(puzzle, value, Result(kind))

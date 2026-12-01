@@ -51,7 +51,7 @@ class Walker:
 		if do_debug: self.map_print()
 
 		if self.position.tolist() == [max_id+1, max_id+1]:
-			self.map_print()
+			if do_debug: self.map_print()
 			return True, self.path
 
 		new_walkers = []

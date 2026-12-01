@@ -1,7 +1,8 @@
 """Creates the files of a day. Never overwrites an existing file."""
 from pathlib import Path
 
-from aoc.puzzle import day_folder
+from aoc.guard import placeholder
+from aoc.puzzle import PuzzleId, day_folder
 
 PART_TEMPLATE = '''from challenges._{year}._{day}.input_parse import parse_input
 
@@ -10,12 +11,14 @@ def main(data):
     data = parse_input(data)
     # Your solution for AOC {year} day {day} part {part} goes here
 
-    return 'AOC {year} day {day} part {part}'
+    return '{placeholder}'
 '''
 
 PARSE_TEMPLATE = '''def parse_input(data: str):
     return [line for line in data.strip().split('\\n')]
 '''
+
+EXPECTED_TEMPLATE = '{"1": null, "2": null}\n'
 
 
 def create_day(root: Path, year: int, day: int, client) -> list[Path]:
@@ -26,11 +29,13 @@ def create_day(root: Path, year: int, day: int, client) -> list[Path]:
     """
     folder = day_folder(root, year, day)
     files = {
-        folder / f'part_{part}.py': PART_TEMPLATE.format(year=year, day=day, part=part)
+        folder / f'part_{part}.py': PART_TEMPLATE.format(
+            year=year, day=day, part=part, placeholder=placeholder(PuzzleId(year, day, part)))
         for part in (1, 2)
     }
     files[folder / 'input_parse.py'] = PARSE_TEMPLATE
     files[folder / 'testdata.txt'] = ''
+    files[folder / 'expected.json'] = EXPECTED_TEMPLATE
 
     if not (folder / 'Puzzle_1.md').exists():
         for number, text in enumerate(client.puzzle_page(year, day).parts, start=1):

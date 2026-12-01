@@ -65,7 +65,8 @@ def test_init_creates_a_day(aoc, folder, state):
     assert aoc('init', *DATE) == 0
 
     assert sorted(p.name for p in folder.iterdir()) == [
-        'Puzzle_1.md', 'input.txt', 'input_parse.py', 'part_1.py', 'part_2.py', 'testdata.txt']
+        'Puzzle_1.md', 'expected.json', 'input.txt', 'input_parse.py',
+        'part_1.py', 'part_2.py', 'testdata.txt']
     assert (folder / 'input.txt').read_text() == '1\n2\n'
     assert state().is_known(PART_1)
     assert not state().is_known(PART_2)
@@ -161,7 +162,7 @@ def test_answer_is_kept_if_fetching_part_2_fails(aoc, client, solutions, state, 
 
 
 def test_rejected_value_is_not_submitted_again(aoc, client, solutions, state):
-    client.reply = Reply(ReplyKind.TOO_LOW, '', 'one minute')
+    client.reply = Reply(ReplyKind.TOO_LOW, '')
     assert aoc('submit', *DATE) == 1
     assert aoc('submit', *DATE) == 1
     assert client.submitted == [(1, '42')]
