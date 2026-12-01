@@ -2,11 +2,12 @@ import os, time
 
 import numpy as np
 
+from aoc import debug
 from challenges._2024._18.input_parse import parse_input
 from colorama import Fore, Style
 from copy import deepcopy
 
-do_debug = False
+do_debug = debug
 
 max_id = 70
 bytes_to_simulate = 1024

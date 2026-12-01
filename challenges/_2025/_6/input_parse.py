@@ -1,7 +1,7 @@
 import re
 
 def parse_input(data: str):
-    pattern = '(\S*)\s*'
+    pattern = r'(\S*)\s*'
 
     out = []
 

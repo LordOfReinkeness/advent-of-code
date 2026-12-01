@@ -9,11 +9,12 @@ from colorama import Fore, Style
 import numpy as np
 from matplotlib import pyplot as plt
 
+from aoc import debug
 from challenges._2024._16.input_parse import parse_input
 
 path_id = 0
 best_path = 121488
-do_debug = True
+do_debug = debug
 rotations = ['>', 'v', '<', '^']
 valid_directions = {
 	'>': [ np.array([1, 0]), np.array([0, 1]), np.array([0, -1]) ],

@@ -1,12 +1,13 @@
 """Loads and executes solutions."""
 import importlib.util
 import sys
-import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from aoc._debug import debug
 from aoc.errors import AocError
 from aoc.puzzle import PuzzleId, day_folder
+from aoc.stats import Usage, measure
 
 
 class RunnerError(AocError):
@@ -16,7 +17,7 @@ class RunnerError(AocError):
 @dataclass(frozen=True)
 class Run:
     value: object
-    seconds: float
+    usage: Usage
 
 
 def load_solution(root: Path, puzzle: PuzzleId):
@@ -39,8 +40,13 @@ def load_solution(root: Path, puzzle: PuzzleId):
     return module
 
 
-def run(root: Path, puzzle: PuzzleId, data: str) -> Run:
-    module = load_solution(root, puzzle)
-    start = time.perf_counter()
-    value = module.main(data)
-    return Run(value, time.perf_counter() - start)
+def run(root: Path, puzzle: PuzzleId, data: str, *,
+        debugging: bool = False, memory: bool = False, profile: bool = False) -> Run:
+    # Set before loading, so that code at module level sees it too.
+    debug.enabled = debugging
+    try:
+        module = load_solution(root, puzzle)
+        value, usage = measure(module.main, data, memory=memory, profile=profile)
+    finally:
+        debug.enabled = False
+    return Run(value, usage)

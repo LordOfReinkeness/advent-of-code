@@ -1,4 +1,5 @@
 import copy
+from aoc import debug
 from utils.animation import animate_frames
 
 from challenges._2025._7.input_parse import parse_input
@@ -7,7 +8,7 @@ def main(data):
     data = parse_input(data)
 
     out = 0
-    store = [copy.deepcopy(data)]
+    store = [copy.deepcopy(data)] if debug else []
 
     for idy, line in enumerate(data[:-1]):
 
@@ -23,10 +24,10 @@ def main(data):
             elif elem == '|' and data[idy + 1][idx] != '^':
                 data[idy + 1][idx] = '|'
 
-        store.append(copy.deepcopy(data))
+        if debug:
+            store.append(copy.deepcopy(data))
 
-    animate = True
-    if animate:
+    if debug:
         animate_frames(store)
 
     return out

@@ -63,7 +63,8 @@ class App:
     def run(self, args) -> int:
         year, day = resolve_date(args.year, args.day)
         for puzzle in self._parts_to_run(year, day, args.part):
-            result = self._execute(puzzle, test=args.test)
+            result = self._execute(puzzle, test=args.test, debugging=args.debug,
+                                   memory=args.memory, profile=args.profile)
             answer = self.state.answer(puzzle)
             if args.test or answer is None:
                 continue
@@ -139,11 +140,19 @@ class App:
         print(f'Checked {len(days)} days of {year}')
         return 1 if conflicts else 0
 
-    def _execute(self, puzzle: PuzzleId, test: bool = False) -> runner.Run:
+    def _execute(self, puzzle: PuzzleId, test: bool = False, debugging: bool = False,
+                 memory: bool = False, profile: bool = False) -> runner.Run:
         data = self._read_data(puzzle, test)
-        result = runner.run(self.root, puzzle, data)
+        result = runner.run(self.root, puzzle, data,
+                            debugging=debugging, memory=memory, profile=profile)
         print(f'Part {puzzle.part}: {result.value}')
-        print(f'Took {result.seconds * 1000:.2f} ms')
+        print(result.usage)
+        options = [name for name, used in
+                   [('--debug', debugging), ('--memory', memory), ('--profile', profile)] if used]
+        if options:
+            print(f'Note: {" and ".join(options)} distorts these numbers')
+        if result.usage.profile:
+            print(f'\n{result.usage.profile}\n')
         return result
 
     def _read_data(self, puzzle: PuzzleId, test: bool) -> str:
@@ -242,6 +251,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     run = commands.add_parser('run', parents=[date, part], help='run a solution')
     run.add_argument('-t', '--test', action='store_true', help='use testdata.txt')
+    run.add_argument('-D', '--debug', action='store_true', help='switch on "from aoc import debug"')
+    measuring = run.add_mutually_exclusive_group()
+    measuring.add_argument('--memory', action='store_true', help='also measure the peak Python heap')
+    measuring.add_argument('--profile', action='store_true', help='also show the slowest functions')
 
     submit = commands.add_parser('submit', parents=[date, part], help='run on real input and submit')
     submit.add_argument('--force', action='store_true', help='submit although the value was refused')

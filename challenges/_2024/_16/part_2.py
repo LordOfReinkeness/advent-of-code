@@ -9,10 +9,11 @@ from matplotlib import pyplot as plt
 
 import numpy as np
 
+from aoc import debug
 from challenges._2024._16.input_parse import parse_input
 
 draw_heatmap = False
-do_debug = True
+do_debug = debug
 
 path_id = 0
 plt.ion()

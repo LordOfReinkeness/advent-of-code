@@ -1,4 +1,5 @@
 from challenges._2025._4.input_parse import parse_input
+from aoc import debug
 from utils.grid import print_2d_matrix
 
 def remove_rolls(layout):
@@ -29,8 +30,9 @@ def main(data):
     out = 0
 
     while True:
-        print_2d_matrix(data)
-        print('\n------------\n')
+        if debug:
+            print_2d_matrix(data)
+            print('\n------------\n')
         removed, data = remove_rolls(data)
 
         if removed == 0:
