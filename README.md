@@ -19,6 +19,18 @@ Create a `.env` file in the project root with your session key from the AoC webs
 SESSION_COOKIE=...
 ```
 
+## Forking and updating
+
+`main` contains only the framework; my solutions are on the `solutions` branch. Fork `main` and commit your
+solutions to your fork. `main` never touches `challenges/_<year>/` or `state.json`, so updates leave your solutions
+alone:
+
+```bash
+git remote add upstream https://github.com/LordOfReinkeness/advent-of-code.git   # once
+git fetch upstream
+git merge upstream/main
+```
+
 ## Solving a day
 
 ```bash
