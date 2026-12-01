@@ -1,79 +1,73 @@
 import numpy as np
-from functools import reduce
+import matplotlib.pyplot as plt
 
 from challenges._2025._9.input_parse import parse_input
 
-def print_map(floor_map):
-    for line in floor_map:
-        print(''.join(line))
-    print()
+def orientation(a, b, x):
+    return np.cross(b - a, x - a)
 
-def fill(point, floor_map):
-    neighbours = np.array([
-        [-1, -1], [0, -1], [1, -1],
-        [-1, 0], [1, 0],
-        [-1, 1], [0, 1], [1, 1]
-    ])
+def side_valid(data, a, b):
+    """
+    # For every line in the Polygon check:
+    # 0. lines are the same -> valid
+    # 1. No Intersection -> valid
+    # 2. if collinear: ab in xy
+    """
 
-    to_fill = [point]
+    for id_elem in range(len(data)):
+        print(f'\t\tLine {id_elem}/{len(data)}')
+        x, y = data[id_elem], data[(id_elem + 1) % len(data)]
 
-    while len(to_fill) > 0:
-        point = to_fill.pop(0)
+        # The lines are the same
+        if ((x == a).all() or (x == b).all()) and ((y == a).all() or (y == b).all()):
+            return True
 
-        if floor_map[point[1]][point[0]] == 'x':
-            continue
+        # The lines share a point
+        elif ((x == a).all() or (x == b).all()) or ((y == a).all() or (y == b).all()):
+            return False
 
-        floor_map[point[1]][point[0]] = 'x'
+        xya = orientation(x, y, a)
+        xyb = orientation(x, y, b)
+        abx = orientation(a, b, x)
+        aby = orientation(a, b, y)
 
-        for neighbour in neighbours:
-            next_pos = point + neighbour
-            if floor_map[next_pos[1]][next_pos[0]] != 'x':
-                to_fill.append(next_pos)
 
+        if 0 in [xya, xyb, abx, aby]:
+
+        # invalid: intersection
+        if xya * xyb < 0 and abx * aby < 0:
+            return False
+
+        # zeroes in map
+        else:
+            # lines are different but have the same direction
+            if {xya, xyb, abx, aby} == {0}:
+                pass
+
+            # todo other conditions
 
 def main(data):
     data = parse_input(data)
     # Your challenge for AOC 2025 day 9 part 2 goes here
-
-
-    print('Initiating floor map')
-    dimensions = [max(line) + 2 for line in np.transpose(data)]
-    print(f'\tdimensions are {dimensions[0]}:{dimensions[1]}')
-    floor_map = np.full((dimensions[1], dimensions[0]), '.')
-
-    print('Writing outline')
-    position = data[0].copy()
-    for idx in range(len(data)):
-        idx = (idx + 1) % len(data)
-        step_vector = ((data[idx] - position) / np.linalg.norm(data[idx] - position)).astype(int)
-
-        while not np.array_equal(position, data[idx]):
-            floor_map[position[1]][position[0]] = 'x'
-            position += step_vector
-
-    print('Filling shape')
-    start = []
-    for idy, line in enumerate(floor_map):
-        for idx, elem in enumerate(line):
-            if elem == 'x':
-                start = np.array([idx + 1, idy + 1])
-                break
-        else:
-            continue
-        break
-
-    fill(start, floor_map)
-
-    print('Finding Area')
     out = 0
-    for idy, y_elem in enumerate(data):
-        for idx, x_elem in enumerate(data):
-            if idx > idy:
-                upper_left = [int(min(y_elem[0], x_elem[0])), int(min(y_elem[1], x_elem[1]))]
-                lower_right = [int(max(y_elem[0], x_elem[0])), int(max(y_elem[1], x_elem[1]))]
-                snippet = floor_map[upper_left[1]:lower_right[1]+1, upper_left[0]:lower_right[0]+1].tolist()
 
-                if len(list(set(reduce(lambda a, b: a + b, list([list(set(line)) for line in snippet]))))) == 1:
-                    out = max(sum([len(line) for line in snippet]), out)
+    # For every rectangle
+    # for idy, p1 in enumerate(data):
+    #     for idx, p2 in enumerate(data):
+    #         if idx > idy:
+    #
+    #             # calculate rectangle Points and sides
+    #             a = [min(p1[0], p2[0]), min(p1[1], p2[1])]
+    #             b = [max(p1[0], p2[0]), min(p1[1], p2[1])]
+    #             c = [min(p1[0], p2[0]), max(p1[1], p2[1])]
+    #             d = [max(p1[0], p2[0]), max(p1[1], p2[1])]
+    #             g = np.array([[a,b], [a,c], [b,d], [c, d]])
+    #
+    #             for a, b in g:
+    #                 if not side_valid(data, a, b):
+    #                     break
+
+
+
 
     return out
