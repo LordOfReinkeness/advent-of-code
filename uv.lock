@@ -14,7 +14,7 @@ wheels = [
 [[package]]
 name = "advent-of-code"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "alive-progress" },
     { name = "colorama" },

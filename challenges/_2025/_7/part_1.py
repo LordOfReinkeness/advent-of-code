@@ -1,5 +1,5 @@
 import copy
-from utils import animate_frames
+from utils.animation import animate_frames
 
 from challenges._2025._7.input_parse import parse_input
 

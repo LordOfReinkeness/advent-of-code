@@ -1,5 +1,5 @@
 from challenges._2025._4.input_parse import parse_input
-from utils import print_2d_matrix
+from utils.grid import print_2d_matrix
 
 def remove_rolls(layout):
     removed = 0
