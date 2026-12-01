@@ -1,0 +1,22 @@
+[project]
+name = "advent-of-code"
+version = "0.1.0"
+description = "Framework for solving Advent of Code"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "alive-progress",
+    "colorama",
+    "markdownify>=0.14.1",
+    "matplotlib",
+    "numpy",
+    "python-dotenv>=1.0.1",
+    "requests>=2.32.3",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+# Switched on once src/ exists.
+package = false
