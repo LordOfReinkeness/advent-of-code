@@ -1,0 +1,569 @@
+{
+  "version": 2,
+  "years": {
+    "2019": {
+      "1": {
+        "1": {
+          "answer": "3296269",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "4941547",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "2": {
+        "1": {
+          "answer": "5305097",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": null,
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      }
+    },
+    "2023": {
+      "1": {
+        "1": {
+          "answer": "53921",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "54676",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "2": {
+        "1": {
+          "answer": "2563",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "70768",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "3": {
+        "1": {
+          "answer": "529618",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "77509019",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "4": {
+        "1": {
+          "answer": "21158",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "6050769",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "5": {
+        "1": {
+          "answer": "227653707",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "78775051",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "6": {
+        "1": {
+          "answer": null,
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "7": {
+        "1": {
+          "answer": null,
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "8": {
+        "1": {
+          "answer": null,
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "11": {
+        "1": {
+          "answer": null,
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      }
+    },
+    "2024": {
+      "1": {
+        "1": {
+          "answer": "3246517",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "29379307",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "2": {
+        "1": {
+          "answer": "299",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "364",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "3": {
+        "1": {
+          "answer": "192767529",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "104083373",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "4": {
+        "1": {
+          "answer": "2560",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "1910",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "5": {
+        "1": {
+          "answer": "5268",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "5799",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "6": {
+        "1": {
+          "answer": "4977",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "1729",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "7": {
+        "1": {
+          "answer": "5030892084481",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "91377448644679",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "8": {
+        "1": {
+          "answer": "247",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "861",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "9": {
+        "1": {
+          "answer": "6353658451014",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "6382582136592",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "10": {
+        "1": {
+          "answer": "482",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "1094",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "11": {
+        "1": {
+          "answer": "188902",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "223894720281135",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "12": {
+        "1": {
+          "answer": "1451030",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": null,
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "13": {
+        "1": {
+          "answer": null,
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "14": {
+        "1": {
+          "answer": "221616000",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": null,
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "15": {
+        "1": {
+          "answer": "1516281",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": null,
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "16": {
+        "1": {
+          "answer": null,
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": null,
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "17": {
+        "1": {
+          "answer": null,
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "18": {
+        "1": {
+          "answer": "282",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "64,29",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "19": {
+        "1": {
+          "answer": null,
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "20": {
+        "1": {
+          "answer": null,
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "21": {
+        "1": {
+          "answer": null,
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      }
+    },
+    "2025": {
+      "1": {
+        "1": {
+          "answer": "1021",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "5933",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "2": {
+        "1": {
+          "answer": "12586854255",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "17298174201",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "3": {
+        "1": {
+          "answer": "17179",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "170025781683941",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "4": {
+        "1": {
+          "answer": "1356",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "8713",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "5": {
+        "1": {
+          "answer": "509",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "336790092076620",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "6": {
+        "1": {
+          "answer": "4309240495780",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "9170286552289",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "7": {
+        "1": {
+          "answer": "1594",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "15650261281478",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "8": {
+        "1": {
+          "answer": "75680",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": "8995844880",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "9": {
+        "1": {
+          "answer": "4748769124",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": null,
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "10": {
+        "1": {
+          "answer": "444",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": null,
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "11": {
+        "1": {
+          "answer": "534",
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        },
+        "2": {
+          "answer": null,
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      },
+      "12": {
+        "1": {
+          "answer": null,
+          "unlocked_at": null,
+          "solved_at": null,
+          "attempts": []
+        }
+      }
+    }
+  }
+}

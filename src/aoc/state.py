@@ -2,16 +2,17 @@
 import json
 import os
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from enum import StrEnum
 from pathlib import Path
 
+from aoc.errors import AocError
 from aoc.puzzle import PuzzleId
 
 VERSION = 2
 
 
-class StateError(Exception):
+class StateError(AocError):
     pass
 
 
@@ -66,6 +67,34 @@ class State:
     def attempts(self, puzzle: PuzzleId) -> list[dict]:
         record = self._record(puzzle)
         return list(record['attempts']) if record else []
+
+    def puzzles(self) -> list[PuzzleId]:
+        return sorted(
+            PuzzleId(int(year), int(day), int(part))
+            for year, days in self._years.items()
+            for day, parts in days.items()
+            for part in parts
+        )
+
+    def solve_time(self, puzzle: PuzzleId) -> timedelta | None:
+        """Time from unlocking to solving, if both were recorded."""
+        record = self._record(puzzle)
+        if not record or not record['unlocked_at'] or not record['solved_at']:
+            return None
+        return datetime.fromisoformat(record['solved_at']) - datetime.fromisoformat(record['unlocked_at'])
+
+    def fill_answer(self, puzzle: PuzzleId, answer: str) -> bool:
+        """Add an answer AoC already accepted. Returns whether anything changed."""
+        known = self.answer(puzzle)
+        if known == answer:
+            return False
+        if known is not None:
+            raise StateError(f'{puzzle}: saved answer {known} differs from {answer} on AoC')
+
+        record = self._record(puzzle) or self._add(puzzle)
+        record['answer'] = answer
+        self._save()
+        return True
 
     def ensure(self, puzzle: PuzzleId) -> None:
         """Add an open record if there is none yet."""

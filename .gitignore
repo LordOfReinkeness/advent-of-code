@@ -1,7 +1,12 @@
 .idea/
 .venv/
 __pycache__/
+.pytest_cache/
 
 .env
+.aoc/
+state.json.tmp
+
+# AoC asks people not to redistribute inputs and puzzle texts.
 input.txt
-state.json
+Puzzle_*.md
