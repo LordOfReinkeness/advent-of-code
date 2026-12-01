@@ -22,4 +22,4 @@ requires = ["uv_build>=0.13.10,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = ["utils"]
+module-name = ["aoc", "utils"]
