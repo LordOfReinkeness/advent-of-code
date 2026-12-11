@@ -594,18 +594,54 @@
       },
       "2": {
         "1": {
-          "answer": null,
+          "answer": "3697",
           "unlocked_at": "2026-12-03T11:09:23+00:00",
-          "solved_at": null,
-          "attempts": []
+          "solved_at": "2026-12-11T13:49:57+00:00",
+          "attempts": [
+            {
+              "value": "3697",
+              "result": "correct",
+              "at": "2026-12-11T13:49:57+00:00"
+            }
+          ]
+        },
+        "2": {
+          "answer": "6109",
+          "unlocked_at": "2026-12-11T13:49:57+00:00",
+          "solved_at": "2026-12-11T20:35:44+00:00",
+          "attempts": [
+            {
+              "value": "6109",
+              "result": "correct",
+              "at": "2026-12-11T20:35:44+00:00"
+            }
+          ]
         }
       },
       "3": {
         "1": {
-          "answer": null,
+          "answer": "408",
           "unlocked_at": "2026-12-03T11:09:14+00:00",
-          "solved_at": null,
-          "attempts": []
+          "solved_at": "2026-12-11T22:05:33+00:00",
+          "attempts": [
+            {
+              "value": "408",
+              "result": "correct",
+              "at": "2026-12-11T22:05:33+00:00"
+            }
+          ]
+        },
+        "2": {
+          "answer": "2529",
+          "unlocked_at": "2026-12-11T22:05:33+00:00",
+          "solved_at": "2026-12-11T22:13:47+00:00",
+          "attempts": [
+            {
+              "value": "2529",
+              "result": "correct",
+              "at": "2026-12-11T22:13:47+00:00"
+            }
+          ]
         }
       },
       "4": {
