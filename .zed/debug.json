@@ -1,0 +1,23 @@
+// Debug with Zed's breakpoints. A debug session can't run a shell, so these use
+// aoc's defaults (today's puzzle); add "-y", "-d" and "-p" to args for another day.
+// debug.breakpoint() opens pdb in the terminal: use it with the tasks, not here.
+[
+  {
+    "label": "aoc: debug example",
+    "adapter": "Debugpy",
+    "request": "launch",
+    "module": "aoc",
+    "args": ["run", "-t"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "justMyCode": true
+  },
+  {
+    "label": "aoc: debug",
+    "adapter": "Debugpy",
+    "request": "launch",
+    "module": "aoc",
+    "args": ["run"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "justMyCode": true
+  }
+]

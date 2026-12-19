@@ -1,0 +1,49 @@
+// Run with "task: spawn". The puzzle comes from the open file: a part file runs
+// that part, any other file of a day runs the day. Elsewhere aoc uses its defaults.
+[
+  {
+    "label": "aoc: run example",
+    "command": "uv run aoc run -t $(.zed/puzzle_args.sh \"$ZED_RELATIVE_FILE\")",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "aoc: run",
+    "command": "uv run aoc run $(.zed/puzzle_args.sh \"$ZED_RELATIVE_FILE\")",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "aoc: run example with debug",
+    "command": "uv run aoc run -t -D $(.zed/puzzle_args.sh \"$ZED_RELATIVE_FILE\")",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "aoc: run with debug",
+    "command": "uv run aoc run -D $(.zed/puzzle_args.sh \"$ZED_RELATIVE_FILE\")",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "aoc: profile",
+    "command": "uv run aoc run --profile $(.zed/puzzle_args.sh \"$ZED_RELATIVE_FILE\")",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "aoc: submit",
+    "command": "uv run aoc submit $(.zed/puzzle_args.sh \"$ZED_RELATIVE_FILE\")",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "aoc: status",
+    "command": "uv run aoc status",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "aoc: bench",
+    "command": "uv run aoc bench",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "tests",
+    "command": "uv run pytest -q",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  }
+]
