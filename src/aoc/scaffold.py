@@ -4,15 +4,18 @@ from pathlib import Path
 from aoc.guard import placeholder
 from aoc.puzzle import PuzzleId, day_folder
 
-PART_TEMPLATE = '''from challenges._{year}._{day}.input_parse import parse_input
-from aoc import debug
+PART_TEMPLATE = '''from aoc import debug, testdata
 
 
 def solve(data):
-    # data is the result of parse_input.
+    # data is the result of parse_input in input_parse.py.
     # Your solution for AOC {year} day {day} part {part} goes here
 
     return '{placeholder}'
+'''
+
+SHARED_TEMPLATE = '''"""Code for both parts. Import it in a part with: from .shared import ..."""
+from aoc import debug, testdata
 '''
 
 PARSE_TEMPLATE = '''from aoc import debug
@@ -38,6 +41,7 @@ def create_day(root: Path, year: int, day: int, get_client, part_2_unlocked: boo
         for part in (1, 2)
     }
     files[folder / 'input_parse.py'] = PARSE_TEMPLATE
+    files[folder / 'shared.py'] = SHARED_TEMPLATE
     files[folder / 'testdata.txt'] = ''
     files[folder / 'expected.json'] = EXPECTED_TEMPLATE
 
