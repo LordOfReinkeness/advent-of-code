@@ -646,26 +646,80 @@
       },
       "4": {
         "1": {
-          "answer": null,
+          "answer": "8052",
           "unlocked_at": "2026-12-08T08:57:09+00:00",
-          "solved_at": null,
-          "attempts": []
+          "solved_at": "2026-12-15T15:20:15+00:00",
+          "attempts": [
+            {
+              "value": "8052",
+              "result": "correct",
+              "at": "2026-12-15T15:20:15+00:00"
+            }
+          ]
+        },
+        "2": {
+          "answer": "1984",
+          "unlocked_at": "2026-12-15T15:20:15+00:00",
+          "solved_at": "2026-12-15T17:28:49+00:00",
+          "attempts": [
+            {
+              "value": "1984",
+              "result": "correct",
+              "at": "2026-12-15T17:28:49+00:00"
+            }
+          ]
         }
       },
       "5": {
         "1": {
-          "answer": null,
+          "answer": "21665",
           "unlocked_at": "2026-12-08T08:57:11+00:00",
-          "solved_at": null,
-          "attempts": []
+          "solved_at": "2026-12-17T14:12:59+00:00",
+          "attempts": [
+            {
+              "value": "21665",
+              "result": "correct",
+              "at": "2026-12-17T14:12:59+00:00"
+            }
+          ]
+        },
+        "2": {
+          "answer": "40020712",
+          "unlocked_at": "2026-12-17T14:12:59+00:00",
+          "solved_at": "2026-12-17T14:48:38+00:00",
+          "attempts": [
+            {
+              "value": "40020712",
+              "result": "correct",
+              "at": "2026-12-17T14:48:38+00:00"
+            }
+          ]
         }
       },
       "6": {
         "1": {
-          "answer": null,
+          "answer": "256",
           "unlocked_at": "2026-12-08T08:57:13+00:00",
-          "solved_at": null,
-          "attempts": []
+          "solved_at": "2026-12-18T15:35:41+00:00",
+          "attempts": [
+            {
+              "value": "256",
+              "result": "correct",
+              "at": "2026-12-18T15:35:41+00:00"
+            }
+          ]
+        },
+        "2": {
+          "answer": "36,57",
+          "unlocked_at": "2026-12-18T15:35:41+00:00",
+          "solved_at": "2026-12-19T10:32:57+00:00",
+          "attempts": [
+            {
+              "value": "36,57",
+              "result": "correct",
+              "at": "2026-12-19T10:32:57+00:00"
+            }
+          ]
         }
       },
       "7": {
