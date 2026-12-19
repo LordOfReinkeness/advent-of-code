@@ -3,32 +3,32 @@
 [
   {
     "label": "aoc: run example",
-    "command": "uv run aoc run -t $(.zed/puzzle_args.sh \"$ZED_RELATIVE_FILE\")",
+    "command": "uv run aoc run -t --file \"$ZED_RELATIVE_FILE\"",
     "cwd": "$ZED_WORKTREE_ROOT"
   },
   {
     "label": "aoc: run",
-    "command": "uv run aoc run $(.zed/puzzle_args.sh \"$ZED_RELATIVE_FILE\")",
+    "command": "uv run aoc run --file \"$ZED_RELATIVE_FILE\"",
     "cwd": "$ZED_WORKTREE_ROOT"
   },
   {
     "label": "aoc: run example with debug",
-    "command": "uv run aoc run -t -D $(.zed/puzzle_args.sh \"$ZED_RELATIVE_FILE\")",
+    "command": "uv run aoc run -t -D --file \"$ZED_RELATIVE_FILE\"",
     "cwd": "$ZED_WORKTREE_ROOT"
   },
   {
     "label": "aoc: run with debug",
-    "command": "uv run aoc run -D $(.zed/puzzle_args.sh \"$ZED_RELATIVE_FILE\")",
+    "command": "uv run aoc run -D --file \"$ZED_RELATIVE_FILE\"",
     "cwd": "$ZED_WORKTREE_ROOT"
   },
   {
     "label": "aoc: profile",
-    "command": "uv run aoc run --profile $(.zed/puzzle_args.sh \"$ZED_RELATIVE_FILE\")",
+    "command": "uv run aoc run --profile --file \"$ZED_RELATIVE_FILE\"",
     "cwd": "$ZED_WORKTREE_ROOT"
   },
   {
     "label": "aoc: submit",
-    "command": "uv run aoc submit $(.zed/puzzle_args.sh \"$ZED_RELATIVE_FILE\")",
+    "command": "uv run aoc submit --file \"$ZED_RELATIVE_FILE\"",
     "cwd": "$ZED_WORKTREE_ROOT"
   },
   {
