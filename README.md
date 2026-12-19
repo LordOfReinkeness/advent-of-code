@@ -40,7 +40,8 @@ uv run aoc run              # run on your input
 uv run aoc submit           # run and submit
 ```
 
-Choose another puzzle with `-y YEAR`, `-d DAY` and `-p PART`. Without them, these commands use the latest
+Choose another puzzle with `-y YEAR`, `-d DAY` and `-p PART`, or with `-f PATH`, a file of the day such as
+`challenges/_2026/_7/part_1.py`: that's what editors can pass for the open file. Without them, these commands use the latest
 event, today in AoC time (puzzles unlock at midnight EST) and the first unsolved part. If both parts are solved,
 `run` runs both. `uv run aoc COMMAND --help` shows the defaults of every command.
 

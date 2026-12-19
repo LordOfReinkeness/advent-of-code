@@ -7,7 +7,7 @@ from pathlib import Path
 
 from aoc import bench, guard, runner, scaffold
 from aoc.errors import AocError
-from aoc.parser import build_parser
+from aoc.parser import apply_file, build_parser
 from aoc.puzzle import PROJECT_ROOT, PuzzleId, day_folder, is_unlocked, resolve_date, unlock_time
 from aoc.state import Result, State, StateError
 from aoc.stats import format_size, format_time, usage_table
@@ -357,6 +357,7 @@ class App:
 def main(argv: list[str] | None = None, app: App | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    apply_file(args)
     if args.command is None:
         parser.print_help()
         return 1
