@@ -1,7 +1,7 @@
 import numpy as np
 
 from challenges._2026._6.input_parse import parse_input
-from aoc import debug
+from aoc import debug, testdata
 from challenges._2026._6.part_1 import Node
 from utils.grid import print_2d_matrix
 import cv2
@@ -71,14 +71,19 @@ def solve(data):
 
     src_coordinates = [[0,0], [0,0], [0,0]]
     x_src = [0,0]
-    target_coordinates = np.array([[47,30], [29,59], [56,35]], dtype='float32')
-    # target_coordinates = np.array([[11,20], [10,22], [12,20]], dtype='float32')
+    # The example asks for light 7 and places 1, 2 and 3 elsewhere.
+    if testdata:
+        target_id = 7
+        target_coordinates = np.array([[11,20], [10,22], [12,20]], dtype='float32')
+    else:
+        target_id = 2026
+        target_coordinates = np.array([[47,30], [29,59], [56,35]], dtype='float32')
 
     for y,line in enumerate(field):
         for x, cell in enumerate(line):
             if cell in np.array([1, 2, 3]):
                 src_coordinates[cell - 1] = [x, y]
-            elif cell == 2026:
+            elif cell == target_id:
                 x_src = np.array([x, y, 1])
 
     src_coordinates = np.array(src_coordinates, dtype='float32')
