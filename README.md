@@ -50,11 +50,13 @@ event, today in AoC time (puzzles unlock at midnight EST) and the first unsolved
 |---|---|
 | `input_parse.py` | `parse_input(data)` turns the raw text into whatever you like |
 | `part_1.py`, `part_2.py` | `solve(data)` gets the parsed data and returns the answer |
+| `shared.py` | Code for both parts: `from .shared import build_grid` |
 | `testdata.txt` | Paste the example here. Add `testdata_2.txt` if part 2 has its own. |
 | `expected.json` | The example's results, such as `{"1": 11, "2": null}`, for PASS or FAIL |
 | `input.txt`, `Puzzle_1.md`, `Puzzle_2.md` | Downloaded from AoC; part 2 once it is unlocked |
 
-Older solutions have `main(data)` with the raw text instead of `solve(data)`. That still works.
+The parts don't import `parse_input`: `aoc` takes it from `input_parse.py`. Older solutions have
+`main(data)` with the raw text instead of `solve(data)`, or import `parse_input` themselves. Both still work.
 
 ## Commands
 
@@ -94,6 +96,19 @@ if debug:                       # for anything else
 ```
 
 New days already import `debug`. `submit` and `bench` always run with debug off, so the code can stay in.
+
+## Example or real input
+
+`testdata` is true while `aoc run --test` runs the example, also in `shared.py` and at module level. Use it where
+the example differs from the real input:
+
+```python
+from aoc import testdata
+
+size = 7 if testdata else 71
+```
+
+New days already import it. It is always false for the real input, `submit` and `bench`.
 
 ## Stats
 

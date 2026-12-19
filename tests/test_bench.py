@@ -70,6 +70,49 @@ def test_incomplete_solution_is_refused(tmp_path, folder, code):
         run(tmp_path, PART_1, '')
 
 
+def test_input_parse_without_import(tmp_path, folder):
+    (folder / 'input_parse.py').write_text('def parse_input(data):\n    return data.split()\n')
+    (folder / 'part_1.py').write_text('def solve(data):\n    return data\n')
+
+    assert run(tmp_path, PART_1, 'a b\n').value == ['a', 'b']
+
+
+def test_input_parse_without_function_is_refused(tmp_path, folder):
+    (folder / 'input_parse.py').write_text('x = 1\n')
+    (folder / 'part_1.py').write_text('def solve(data):\n    return data\n')
+
+    with pytest.raises(RunnerError, match='no parse_input'):
+        run(tmp_path, PART_1, '')
+
+
+def test_old_absolute_import_of_input_parse(tmp_path, folder):
+    (folder / 'input_parse.py').write_text('def parse_input(data):\n    return "parsed"\n')
+    (folder / 'part_1.py').write_text(
+        'from challenges._2024._5.input_parse import parse_input\n\n\ndef solve(data):\n    return data\n')
+
+    assert run(tmp_path, PART_1, '').value == 'parsed'
+
+
+def test_parts_import_shared_code(tmp_path, folder):
+    (folder / 'shared.py').write_text('def double(x):\n    return 2 * x\n')
+    (folder / 'part_1.py').write_text(SOLVE + '\nfrom .shared import double\n\n\ndef solve(data):\n'
+                                               '    return double(len(data))\n')
+    (folder / 'part_2.py').write_text('from .shared import double\n\n\ndef main(data):\n'
+                                      '    return double(int(data))\n')
+
+    assert run(tmp_path, PART_1, 'a b c\n').value == 6
+    assert run(tmp_path, PART_2, '5').value == 10
+
+
+def test_edited_shared_code_is_read_again(tmp_path, folder):
+    (folder / 'part_2.py').write_text('from .shared import VALUE\n\n\ndef main(data):\n    return VALUE\n')
+    (folder / 'shared.py').write_text('VALUE = 1\n')
+    assert run(tmp_path, PART_2, '').value == 1
+
+    (folder / 'shared.py').write_text('VALUE = 22\n')
+    assert run(tmp_path, PART_2, '').value == 22
+
+
 def test_run_shows_parse_and_solve(aoc, folder, capsys):
     aoc('run', *DATE)
     labels = [line.split()[0] for line in capsys.readouterr().out.splitlines() if line.strip()]

@@ -214,7 +214,7 @@ class App:
             title += f' · example: {path.relative_to(self.root)}'
         # Comes first, so that anything the solution prints appears below it.
         print(header(title), flush=True)
-        return runner.run(self.root, puzzle, data,
+        return runner.run(self.root, puzzle, data, test=test,
                           debugging=debugging, memory=memory, profile=profile)
 
     @staticmethod

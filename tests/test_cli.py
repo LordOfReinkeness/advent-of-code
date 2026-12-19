@@ -66,10 +66,19 @@ def test_init_creates_a_day(aoc, folder, state):
 
     assert sorted(p.name for p in folder.iterdir()) == [
         'Puzzle_1.md', 'expected.json', 'input.txt', 'input_parse.py',
-        'part_1.py', 'part_2.py', 'testdata.txt']
+        'part_1.py', 'part_2.py', 'shared.py', 'testdata.txt']
     assert (folder / 'input.txt').read_text() == '1\n2\n'
     assert state().is_known(PART_1)
     assert not state().is_known(PART_2)
+
+
+def test_new_day_runs_as_created(aoc, folder, capsys):
+    aoc('init', *DATE)
+    (folder / 'shared.py').write_text('def count(data):\n    return len(data)\n')
+    (folder / 'part_1.py').write_text('from .shared import count\n\n\ndef solve(data):\n    return count(data)\n')
+
+    assert aoc('run', *DATE, '-p', '1') == 0
+    assert 'Part 1: 2' in capsys.readouterr().out
 
 
 def test_failed_init_leaves_nothing_behind_and_can_be_retried(aoc, client, folder, state, capsys):
