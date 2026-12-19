@@ -1,11 +1,15 @@
 """Command line options and help texts."""
 import argparse
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from textwrap import indent
 
 TODAY = 'default: today in AoC time (unlocks at midnight EST)'
 LATEST = 'default: the latest event'
+
+# challenges/_<year>/_<day>, optionally with a file such as part_2.py
+DAY_PATH = re.compile(r'(?:^|/)challenges/_(\d+)/_(\d+)(?:/(?:part_([12])\.py$)?.*)?$')
 
 
 @dataclass(frozen=True)
@@ -17,7 +21,7 @@ class Command:
     examples: str = ''
 
 
-def _add_puzzle(parser, *, year=LATEST, day: str | None = None, part: str | None = None):
+def _add_puzzle(parser, *, year=LATEST, day: str | None = None, part: str | None = None, file: bool = False):
     """Add the options that choose a puzzle, each with its own default text."""
     group = parser.add_argument_group('puzzle')
     group.add_argument('-y', '--year', type=int, help=year)
@@ -25,14 +29,29 @@ def _add_puzzle(parser, *, year=LATEST, day: str | None = None, part: str | None
         group.add_argument('-d', '--day', type=int, help=day)
     if part:
         group.add_argument('-p', '--part', type=int, choices=(1, 2), help=part)
+    if file:
+        group.add_argument('-f', '--file', metavar='PATH',
+                           help='take the puzzle from a file of it, such as challenges/_2026/_7/part_1.py: '
+                                'year and day, and the part from part_1.py or part_2.py. '
+                                'The other options win; ignored for other files')
+
+
+def apply_file(args) -> None:
+    """Fill in year, day and part from --file where they weren't given."""
+    found = DAY_PATH.search((getattr(args, 'file', None) or '').replace('\\', '/'))
+    if not found:
+        return
+    for name, value in zip(('year', 'day', 'part'), found.groups()):
+        if value is not None and getattr(args, name, 0) is None:
+            setattr(args, name, int(value))
 
 
 def _init(parser):
-    _add_puzzle(parser, day=TODAY)
+    _add_puzzle(parser, day=TODAY, file=True)
 
 
 def _run(parser):
-    _add_puzzle(parser, day=TODAY, part='default: first unsolved part, or both if solved')
+    _add_puzzle(parser, day=TODAY, part='default: first unsolved part, or both if solved', file=True)
 
     group = parser.add_argument_group('input')
     group.add_argument('-t', '--test', action='store_true',
@@ -49,7 +68,7 @@ def _run(parser):
 
 
 def _submit(parser):
-    _add_puzzle(parser, day=TODAY, part='default: first unsolved part')
+    _add_puzzle(parser, day=TODAY, part='default: first unsolved part', file=True)
 
     group = parser.add_argument_group('submission')
     group.add_argument('--force', action='store_true',
@@ -68,7 +87,7 @@ def _sync(parser):
 
 
 def _bench(parser):
-    _add_puzzle(parser, day='default: all solved parts of the year', part='default: both parts')
+    _add_puzzle(parser, day='default: all solved parts of the year', part='default: both parts', file=True)
 
     group = parser.add_argument_group('measuring')
     group.add_argument('-n', '--repetitions', type=_positive(int), default=5, metavar='N',
@@ -86,7 +105,9 @@ GROUPS = {
                 'Run a solution, show its stats and compare it with the saved answer.',
                 _run,
                 'aoc run --test -p 2       part 2 on the example\n'
-                'aoc run -y 2024 -d 18     an older puzzle'),
+                'aoc run -y 2024 -d 18     an older puzzle\n'
+                'aoc run -f challenges/_2026/_7/part_1.py\n'
+                '                          the puzzle of a file, as editors pass it'),
         Command('submit', 'run on real input and submit the answer',
                 'Run a solution on real input and submit the answer, always with debug off.',
                 _submit),
