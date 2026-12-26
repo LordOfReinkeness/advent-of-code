@@ -34,7 +34,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "alive-progress" },
-    { name = "colorama" },
+    { name = "colorama", specifier = ">=0.4.6" },
     { name = "markdownify", specifier = ">=0.14.1" },
     { name = "matplotlib" },
     { name = "numpy" },
