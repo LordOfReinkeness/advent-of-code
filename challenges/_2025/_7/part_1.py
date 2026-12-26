@@ -1,6 +1,6 @@
 import copy
 from aoc import debug
-from utils.animation import animate_frames
+from .shared import animate_frames
 
 from challenges._2025._7.input_parse import parse_input
 
