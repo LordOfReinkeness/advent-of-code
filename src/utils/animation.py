@@ -1,7 +1,7 @@
 import sys
 import time
 
-from colorama import Fore, init
+from colorama import Fore, just_fix_windows_console
 
 from utils.grid import print_2d_matrix
 
@@ -18,7 +18,7 @@ class GridDiff:
 
     def __init__(self, diff_color=Fore.RED, rules=None, sep="", align="left", box=False,
                  in_place=False, delay=0.0):
-        init()
+        just_fix_windows_console()
         self.diff_color = diff_color
         self.rules = [self._as_rule(rule) for rule in rules or []]
         self.sep = sep
