@@ -1,5 +1,5 @@
 from challenges._2025._5.input_parse import parse_input
-from utils.ranges import IdRange, IdRangeJoinException
+from .shared import IdRange, IdRangeJoinException
 
 def main(data):
     ranges, _ = parse_input(data)
