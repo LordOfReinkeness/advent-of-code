@@ -30,3 +30,25 @@ class IdRange:
 
 class IdRangeJoinException(Exception):
     pass
+
+
+def join_id_ranges(ranges):
+    non_spoiled_ranges = [IdRange(id_range[0], id_range[1]) for id_range in ranges]
+    non_spoiled_ranges.sort()
+
+    joined_non_spoiled_ranges = []
+
+    while len(non_spoiled_ranges) > 1:
+        first_range = non_spoiled_ranges.pop(0)
+        second_range = non_spoiled_ranges.pop(0)
+
+        try:
+            first_range.join(second_range)
+        except IdRangeJoinException:
+            joined_non_spoiled_ranges.append(first_range)
+            non_spoiled_ranges.insert(0, second_range)
+        else:
+            non_spoiled_ranges.insert(0, first_range)
+
+    joined_non_spoiled_ranges += non_spoiled_ranges
+    return joined_non_spoiled_ranges
