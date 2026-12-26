@@ -1,73 +1,85 @@
 import sys
 import time
 
-from colorama import Fore, Style, init
+from colorama import Fore, init
+
+from utils.grid import print_2d_matrix
 
 
-def animate_frames(frames):
-    init()
+class GridDiff:
+    """Prints a 2D grid on every show() call and colors the cells that changed since the last call.
 
-    color_map = {
-        '|': Fore.RED,
-        '^': Fore.GREEN,
-        'S': Fore.YELLOW,
-        1: Fore.RED,
-        2: Fore.RED,
-        3: Fore.RED,
-        4: Fore.RED,
-        5: Fore.RED,
-        6: Fore.RED,
-        7: Fore.RED,
-        8: Fore.RED,
-        9: Fore.RED
-    }
+    rules: list of dicts {value: color} or functions (value, prev, pos) -> color or None.
+           The first rule that returns a color wins. prev is None on the first call.
+    diff_color: added on top of the rule color for changed cells, None turns it off.
+                A Fore.* color replaces the rule color, a Back.* color keeps it visible.
+    in_place: redraw over the previous output instead of printing below it.
+    """
 
-    height = len(frames[0])
-
-    for i, frame in enumerate(frames):
-        if i > 0:
-            time.sleep(0.2)
-            print(f"\033[{height}A", end="")
-
-        for row in frame:
-            line = ""
-            for char in row:
-                color = color_map.get(char, "")
-                reset = Style.RESET_ALL if color else ""
-                line += f"{color}{char}{reset}"
-            print(line)
-
-
-class FrameAnimator:
-    def __init__(self, base_array):
+    def __init__(self, diff_color=Fore.RED, rules=None, sep="", align="left", box=False,
+                 in_place=False, delay=0.0):
         init()
-        self.base_array = base_array
-        self.height = len(base_array)
-        self.first_frame = True
-        self.color_map = {
-            '|': Fore.RED,
-            '^': Fore.GREEN,
-            'S': Fore.YELLOW
-        }
+        self.diff_color = diff_color
+        self.rules = [self._as_rule(rule) for rule in rules or []]
+        self.sep = sep
+        self.align = align
+        self.box = box
+        self.in_place = in_place
+        self.delay = delay
+        self.prev = None
+        self.changes = set()
+        self._height = 0
 
-    def show_frame(self, pipe_positions):
-        if not self.first_frame:
-            sys.stdout.write(f"\033[{self.height + 1}F")
-            sys.stdout.flush()
+    @staticmethod
+    def _as_rule(rule):
+        if isinstance(rule, dict):
+            return lambda value, prev, pos: rule.get(value)
+        return rule
 
-        pipe_set = {(y, x) for y, x in pipe_positions}
+    def _prev_value(self, r, c):
+        if self.prev is None or r >= len(self.prev) or c >= len(self.prev[r]):
+            return None
+        return self.prev[r][c]
 
-        for y, row in enumerate(self.base_array):
-            line = ""
-            for x, char in enumerate(row):
-                if (y, x) in pipe_set:
-                    char = '|'
-                color = self.color_map.get(char, "")
-                reset = Style.RESET_ALL if color else ""
-                line += f"{color}{char}{reset}"
-            sys.stdout.write(f"\033[2K{line}\n")
+    def _diff(self, grid):
+        if self.prev is None:
+            return set()
+        changes = set()
+        for r, row in enumerate(grid):
+            for c, value in enumerate(row):
+                in_prev = r < len(self.prev) and c < len(self.prev[r])
+                if not in_prev or self.prev[r][c] != value:
+                    changes.add((r, c))
+        return changes
 
-        sys.stdout.write("\033[2K")
+    def _style(self, r, c, value):
+        prev = self._prev_value(r, c)
+        color = None
+        for rule in self.rules:
+            color = rule(value, prev, (r, c))
+            if color:
+                break
+        if (r, c) in self.changes and self.diff_color:
+            color = (color or "") + self.diff_color
+        return color
+
+    def show(self, grid, label=None):
+        grid = [list(row) for row in grid]
+        self.changes = self._diff(grid)
+
+        if self.in_place and self._height:
+            sys.stdout.write(f"\033[{self._height}F\033[J")
+        if label is not None:
+            print(label)
+        print_2d_matrix(grid, sep=self.sep, align=self.align, box=self.box, style=self._style)
         sys.stdout.flush()
-        time.sleep(0.1)
-        self.first_frame = False
+
+        self._height = len(grid) * (2 if self.box else 1) + (1 if self.box else 0) + (label is not None)
+        self.prev = grid
+        if self.delay:
+            time.sleep(self.delay)
+
+    def reset(self):
+        self.prev = None
+        self.changes = set()
+        self._height = 0
