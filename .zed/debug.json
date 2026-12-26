@@ -7,6 +7,7 @@
     "request": "launch",
     "module": "aoc",
     "args": ["run", "-t", "--file", "$ZED_RELATIVE_FILE"],
+    "python": "$ZED_WORKTREE_ROOT/.venv/bin/python",
     "cwd": "$ZED_WORKTREE_ROOT",
     "justMyCode": true
   },
@@ -16,6 +17,7 @@
     "request": "launch",
     "module": "aoc",
     "args": ["run", "--file", "$ZED_RELATIVE_FILE"],
+    "python": "$ZED_WORKTREE_ROOT/.venv/bin/python",
     "cwd": "$ZED_WORKTREE_ROOT",
     "justMyCode": true
   }
